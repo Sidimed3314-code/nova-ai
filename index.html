@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NOVA AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="NOVA AI">
+<style>
+:root{--bg:#0a0a0a;--card:#141414;--line:#2a2410;--gold:#d4af37;--gold2:#f3d676;--tx:#f4efe0;--mute:#9a9276;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7;min-height:100vh}
+header{text-align:center;padding:18px 12px 6px}
+.logo{font-size:30px;font-weight:800;letter-spacing:3px;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav button{flex:0 0 auto;background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+nav button.on{color:#000;background:linear-gradient(90deg,var(--gold),var(--gold2));border-color:var(--gold);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:14px 12px 40px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:18px;color:var(--gold)}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+input,select,textarea{width:100%;background:#0d0d0d;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:15px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.btn{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#000;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.btn:disabled{opacity:.5}
+.out{white-space:pre-wrap;background:#0d0d0d;border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:10px;font-size:15px;min-height:20px}
+.out:empty{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.msg{padding:10px 12px;border-radius:14px;margin:6px 0;white-space:pre-wrap;max-width:90%}
+.me{background:#241d07;border:1px solid var(--line);margin-inline-start:auto}
+.ai{background:#101010;border:1px solid var(--line)}
+#chat{max-height:46vh;overflow-y:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#1b1604;color:var(--gold2);border:1px solid var(--line);border-radius:14px;padding:5px 10px;font-size:13px;cursor:pointer}
+.q{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.tag{font-size:12px;border-radius:8px;padding:2px 8px;background:#2a2410;color:var(--gold2)}
+.tag.ok{background:#12301a;color:#7be495}
+.note{color:var(--mute);font-size:13px}
+.soon{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><div class="logo">NOVA AI</div><div class="sub">مساعدك الذكي لصناعة المحتوى والنشر</div></header>
+<nav id="nav"></nav>
+<main>
+<section id="chatS" class="on">
+ <div class="card"><h2>المساعد الذكي</h2>
+  <div id="chat"><div class="msg ai">أهلاً بك في NOVA AI ✨ اطلب مني أي شيء: فكرة فيديو، نص إعلان، عنوان، أو خطة محتوى.</div></div>
+  <div class="chips" id="chips"></div>
+  <textarea id="cin" placeholder="اكتب طلبك هنا..."></textarea>
+  <button class="btn" id="csend">إرسال</button>
+ </div>
+</section>
+<section id="storyS">
+ <div class="card"><h2>استوديو الفيديو</h2>
+  <p class="note">يكتب لك السيناريو والمشاهد والأوصاف الجاهزة للصق في أي أداة توليد فيديو.</p>
+  <label>نوع الفيديو</label>
+  <select id="stype"><option>قصة كرتونية للأطفال</option><option>شخصية كرتونية مضحكة</option><option>فيديو إعلاني احترافي</option></select>
+  <label>الفكرة أو الموضوع</label>
+  <input id="stopic" placeholder="مثال: أرنب صغير يتعلم مشاركة الألعاب">
+  <div class="row"><div><label>المدة</label><select id="sdur"><option>15 ثانية</option><option selected>30 ثانية</option><option>60 ثانية</option><option>3 دقائق</option></select></div>
+  <div><label>لغة النص</label><select id="slang"><option>العربية</option><option>English</option><option>Español</option><option>Français</option><option>Türkçe</option></select></div></div>
+  <button class="btn" id="sgo">اصنع السيناريو</button>
+  <div class="out" id="sout"></div>
+  <button class="btn ghost" id="sq" style="display:none">أضف إلى جدول النشر</button>
+ </div>
+</section>
+<section id="designS">
+ <div class="card"><h2>التصميم</h2>
+  <p class="note">يجهّز لك وصف التصميم والألوان والنصوص، لتلصقه في أداة تصميم مجانية مثل Canva أو Ideogram.</p>
+  <label>ماذا تريد؟</label>
+  <select id="dtype"><option>شعار</option><option>صورة مصغرة ليوتيوب</option><option>غلاف حساب</option><option>إعلان / منشور</option></select>
+  <label>وصف المشروع أو الفكرة</label>
+  <textarea id="dtopic" placeholder="مثال: قناة قصص أطفال بألوان مرحة"></textarea>
+  <button class="btn" id="dgo">جهّز التصميم</button>
+  <div class="out" id="dout"></div>
+ </div>
+</section>
+<section id="planS">
+ <div class="card"><h2>جدول النشر اليومي</h2>
+  <div class="row"><div><label>الفيديو الإعلاني (وقت النشر)</label><input type="time" id="t1" value="12:00"></div>
+  <div><label>الفيديو الكرتوني (وقت النشر)</label><input type="time" id="t2" value="18:00"></div></div>
+  <label>المنصات</label>
+  <div class="chips" id="plats"></div>
+  <p class="note">كل فيديو يبقى «بانتظار المراجعة» حتى توافق عليه أنت.</p>
+  <div id="queue"></div>
+  <button class="btn ghost" id="addq">+ إضافة عنصر يدوياً</button>
+ </div>
+</section>
+<section id="accS">
+ <div class="card"><h2>الحسابات والنشر</h2>
+  <p class="note">الربط الفعلي يحتاج خادماً وموافقة المنصات، وهو في المرحلة القادمة.</p>
+  <div class="soon"><span>YouTube</span><span class="tag">المرحلة 2</span></div>
+  <div class="soon"><span>Instagram</span><span class="tag">المرحلة 4</span></div>
+  <div class="soon"><span>Facebook</span><span class="tag">المرحلة 4</span></div>
+  <div class="soon"><span>TikTok</span><span class="tag">المرحلة 4</span></div>
+ </div>
+</section>
+<section id="setS">
+ <div class="card"><h2>الإعدادات</h2>
+  <p class="note">للمساعد الذكي: أنشئ مفتاحاً مجانياً من aistudio.google.com/apikey والصقه هنا. يُحفظ على جهازك فقط ولا يُرسل لأحد غير Google.</p>
+  <label>مفتاح Gemini</label>
+  <input id="kin" type="password" placeholder="AIza..." autocomplete="off">
+  <label>النموذج</label>
+  <input id="min" value="gemini-2.5-flash">
+  <button class="btn" id="ksave">حفظ</button>
+  <p class="note" id="kmsg"></p>
+ </div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const tabs=[["chatS","المساعد"],["storyS","الفيديو"],["designS","التصميم"],["planS","الجدولة"],["accS","الحسابات"],["setS","الإعدادات"]];
+const nav=$("#nav");
+tabs.forEach(([id,t],i)=>{const b=document.createElement("button");b.textContent=t;if(!i)b.className="on";b.onclick=()=>{document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));nav.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};nav.appendChild(b)});
+
+const KEYN="nova-key-v1",MODN="nova-model-v1";
+const getKey=()=>{try{return localStorage.getItem(KEYN)||""}catch(e){return ""}};
+const getMod=()=>{try{return localStorage.getItem(MODN)||"gemini-2.5-flash"}catch(e){return "gemini-2.5-flash"}};
+async function gem(contents){
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(getMod())+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":getKey()},body:JSON.stringify({contents})});
+  const j=await r.json();
+  if(!r.ok)throw new Error((j.error&&j.error.message)||"خطأ "+r.status);
+  const p=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+  return p?p.map(x=>x.text||"").join(""):"";
+}
+$("#kin").value=getKey();$("#min").value=getMod();
+$("#ksave").onclick=()=>{try{localStorage.setItem(KEYN,$("#kin").value.trim());localStorage.setItem(MODN,$("#min").value.trim()||"gemini-2.5-flash");$("#kmsg").textContent="تم الحفظ ✓"}catch(e){$("#kmsg").textContent="تعذّر الحفظ في هذا المتصفح"}};
+async function ask(prompt,out,btn){
+  if(!getKey()){out.textContent="أضف مفتاح Gemini المجاني من تبويب «الإعدادات» أولاً.";return null}
+  btn.disabled=true;out.textContent="جارٍ التفكير...";
+  try{const t=await gem([{role:"user",parts:[{text:prompt}]}]);out.textContent=t;return t}
+  catch(e){out.textContent="تعذّر التنفيذ: "+(e&&e.message||"حاول مرة أخرى");return null}
+  finally{btn.disabled=false}
+}
+// chat
+const hist=[];
+["اقترح 5 أفكار لفيديوهات أطفال","اكتب نص إعلان لمشروعي","اقترح عناوين جذابة ليوتيوب","خطة محتوى لأسبوع"].forEach(t=>{const c=document.createElement("span");c.className="chip";c.textContent=t;c.onclick=()=>{$("#cin").value=t;send()};$("#chips").appendChild(c)});
+function bubble(cls,t){const d=document.createElement("div");d.className="msg "+cls;d.textContent=t;$("#chat").appendChild(d);$("#chat").scrollTop=1e9;return d}
+async function send(){
+  const v=$("#cin").value.trim();if(!v)return;$("#cin").value="";
+  bubble("me",v);hist.push({role:"user",content:v});
+  const d=bubble("ai","...");
+  if(!getKey()){d.textContent="أضف مفتاح Gemini المجاني من تبويب «الإعدادات» أولاً.";hist.pop();return}
+  const sys="أنت NOVA AI، مساعد عربي لصناعة المحتوى وإدارة حسابات التواصل. أجب بإيجاز وبلغة المستخدم، وقدّم أفكاراً عملية.\n";
+  $("#csend").disabled=true;
+  try{const t=await gem(hist.slice(-7).map((m,i)=>({role:m.role==="user"?"user":"model",parts:[{text:(i===0?sys:"")+m.content}]})));d.textContent=t;hist.push({role:"assistant",content:t})}
+  catch(e){d.textContent="تعذّر التنفيذ: "+(e&&e.message||"حاول مرة أخرى");hist.pop()}
+  finally{$("#csend").disabled=false}
+}
+$("#csend").onclick=send;
+// story
+let lastTitle="";
+$("#sgo").onclick=async()=>{
+  const t=$("#stopic").value.trim();if(!t){$("#stopic").focus();return}
+  lastTitle=$("#stype").value+": "+t;
+  const p=`اكتب ${$("#stype").value} مدته ${$("#sdur").value} بلغة ${$("#slang").value} عن: ${t}.\nالمخرجات بالترتيب: 1) العنوان 2) الشخصيات ووصف شكلها 3) المشاهد مرقّمة، وفي كل مشهد: الوصف المرئي، الحوار أو التعليق الصوتي، المؤثرات والموسيقى 4) وصف إنجليزي قصير لكل مشهد مناسب للصقه في أداة توليد فيديو 5) عنوان ووصف وهاشتاغات للنشر. إن كان للأطفال فليكن المحتوى آمناً ومناسباً لهم.`;
+  const r=await ask(p,$("#sout"),$("#sgo"));
+  $("#sq").style.display=r?"inline-block":"none";
+};
+$("#sq").onclick=()=>{addQ(lastTitle);$("#sq").textContent="تمت الإضافة ✓"};
+// design
+$("#dgo").onclick=async()=>{
+  const t=$("#dtopic").value.trim();if(!t){$("#dtopic").focus();return}
+  ask(`جهّز تصميم "${$("#dtype").value}" لهذا المشروع: ${t}.\nاكتب: 1) الفكرة 2) لوحة ألوان بأكواد HEX 3) الخطوط المقترحة 4) النصوص الموجودة على التصميم 5) وصفاً إنجليزياً مفصلاً (prompt) للصقه في أداة توليد صور.`,$("#dout"),$("#dgo"));
+};
+// schedule
+const KEY="nova-plan-v1";
+let st={t1:"12:00",t2:"18:00",plats:["YouTube","TikTok"],q:[]};
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+$("#t1").value=st.t1;$("#t2").value=st.t2;
+$("#t1").onchange=e=>{st.t1=e.target.value;save()};$("#t2").onchange=e=>{st.t2=e.target.value;save()};
+function drawPlats(){const box=$("#plats");box.textContent="";["YouTube","TikTok","Instagram","Facebook"].forEach(p=>{const c=document.createElement("span");c.className="chip";c.textContent=(st.plats.includes(p)?"✓ ":"")+p;c.onclick=()=>{st.plats=st.plats.includes(p)?st.plats.filter(x=>x!==p):[...st.plats,p];save();drawPlats()};box.appendChild(c)})}
+function addQ(title){st.q.push({title,ok:false});save();drawQ()}
+function drawQ(){
+  const box=$("#queue");box.textContent="";
+  if(!st.q.length){const n=document.createElement("p");n.className="note";n.textContent="لا توجد عناصر بعد. أنشئ سيناريو من تبويب الفيديو وأضفه هنا.";box.appendChild(n);return}
+  st.q.forEach((it,i)=>{
+    const r=document.createElement("div");r.className="q";
+    const s=document.createElement("span");s.textContent=it.title;
+    const a=document.createElement("span");
+    const tg=document.createElement("span");tg.className="tag"+(it.ok?" ok":"");tg.textContent=it.ok?"موافَق عليه":"بانتظار المراجعة";tg.style.cursor="pointer";
+    tg.onclick=()=>{it.ok=!it.ok;save();drawQ()};
+    const x=document.createElement("span");x.textContent=" ✕";x.style.cursor="pointer";x.onclick=()=>{st.q.splice(i,1);save();drawQ()};
+    a.append(tg,x);r.append(s,a);box.appendChild(r);
+  });
+}
+$("#addq").onclick=()=>{const v=$("#stopic").value.trim()||"فيديو جديد";addQ(v)};
+drawPlats();drawQ();
+</script>
+</body>
+</html>
